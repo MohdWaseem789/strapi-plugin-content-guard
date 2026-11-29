@@ -63,16 +63,6 @@ export default () => ({
 
 Rebuild the admin (`npm run build` or `npm run develop`), then look for **Content Guard** in the menu and **Settings → Content Guard**.
 
-### Local copy (this cms project)
-
-```js
-'content-guard': {
-  enabled: true,
-  resolve: './src/plugins/content-guard',
-  config: { /* ... */ },
-},
-```
-
 ---
 
 ## Config
@@ -134,28 +124,14 @@ On startup the plugin adds `expiresAt` / `reviewBy` (if they’re missing) and h
 
 ## Accessibility
 
-The admin screens use Strapi’s Design System v2: proper labels, live regions for status/errors, and icons plus text so color isn’t the only signal. How close you get to WCAG 2.1 AAA also depends on the admin theme itself — worth a quick keyboard + axe pass in your project.
-
----
-
-## Marketplace / npm notes
-
-When you split this into its own repo and publish:
-
-1. Keep the MIT license and this README  
-2. Use `logo.png` (~160×160) on the listing  
-3. Peer-depend on `@strapi/strapi` `^5`  
-4. Prefer the Strapi Plugin SDK (`build` / `verify`) before `npm publish`  
-5. Submit via [Strapi Community Hub](https://community.strapi.io/submit/plugin) — they’ll run business + security review  
-
-Guidelines: [Market Guidelines](https://community.strapi.io/help/market-guidelines)
+Admin UI is built with Strapi Design System v2. Labels, alerts, and link text are in place so you’re not relying on color alone. Your Strapi theme still matters for contrast — check it in your own admin if you need strict WCAG.
 
 ---
 
 ## Issues
 
-Bugs and ideas: [github.com/MohdWaseem789/strapi-plugin-content-guard/issues](https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues)
+Open an issue here: https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).
