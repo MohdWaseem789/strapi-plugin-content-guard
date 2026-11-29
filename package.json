@@ -1,0 +1,41 @@
+{
+  "name": "strapi-plugin-content-guard",
+  "version": "1.0.0",
+  "description": "Publish guards, soft warnings, expiry/review health, digests, and auto-unpublish for Strapi 5 CE",
+  "strapi": {
+    "name": "content-guard",
+    "displayName": "Content Guard",
+    "description": "Publish guards, expiry health, review digests, and optional auto-unpublish for Strapi CE",
+    "kind": "plugin"
+  },
+  "keywords": [
+    "strapi",
+    "strapi-plugin",
+    "strapi-v5",
+    "governance",
+    "expiry",
+    "publish-validation",
+    "content-review",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Mohd Waseem",
+    "url": "https://github.com/MohdWaseem789"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MohdWaseem789/strapi-plugin-content-guard"
+  },
+  "bugs": {
+    "url": "https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues"
+  },
+  "homepage": "https://github.com/MohdWaseem789/strapi-plugin-content-guard#readme",
+  "peerDependencies": {
+    "@strapi/strapi": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0 <=26.x.x",
+    "npm": ">=6.0.0"
+  }
+}
