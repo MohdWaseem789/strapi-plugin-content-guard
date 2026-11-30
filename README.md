@@ -1,38 +1,25 @@
 # Content Guard
 
-![Content Guard logo](./logo.jpg)
+![Content Guard](https://raw.githubusercontent.com/MohdWaseem789/strapi-plugin-content-guard/main/logo.jpg)
 
-A Strapi 5 plugin for Community Edition when you need a bit more control over what gets published and what stays live.
+Small Strapi 5 plugin for Community Edition. I built it because CE does not give you review workflows or expiry tooling out of the box, but real projects still need publish checks and content that does not go stale.
 
-If you’ve used Enterprise review workflows, you already know the gap. On CE you usually end up wiring your own checks and cron jobs. This plugin packages the boring parts: publish rules, expiry / review dates, a small health screen, and an optional email digest.
+**npm:** `strapi-plugin-content-guard` · **License:** MIT · **Strapi:** 5.0 and up (5.x only, not v4)
 
-**npm:** `strapi-plugin-content-guard`  
-**License:** MIT  
-**Author:** [Mohd Waseem](https://github.com/MohdWaseem789)
+Install **1.0.3 or newer** if you pull from npm. The first release (1.0.0) could blank the admin on some setups; later versions ship a built admin bundle.
 
 ---
 
-## What it’s for
+## What it does
 
-Think announcements, pages, circulars — content that shouldn’t go out half-finished, and shouldn’t sit published forever without a second look.
+- Stops publish when required fields are missing (`block` rules)
+- Warns on optional fields without blocking (`warn` rules)
+- Adds `expiresAt` and `reviewBy` on draft & publish types
+- Shows a health screen: expired, expiring soon, review due (with links to edit entries)
+- Optional daily cron scan, auto-unpublish, and email digest
+- Content Manager side panel for the entry you have open
 
-You can:
-
-- Block publish when required fields are empty
-- Soft-warn on “nice to have” fields (SEO and friends) without blocking
-- Track `expiresAt` and `reviewBy`
-- See expired / due-soon / review-due entries in one place, with Edit links
-- Turn on auto-unpublish and/or a digest email after scans
-
-Nothing here phones home. No analytics, no secret scraping.
-
----
-
-## Requirements
-
-- Strapi 5
-- Cron enabled if you want the daily scan (`config/server` → `cron.enabled: true`)
-- Strapi Email plugin + a provider if you want digests
+Settings live under **Settings → Content Guard**. The plugin does not phone home or collect analytics.
 
 ---
 
@@ -43,40 +30,45 @@ npm install strapi-plugin-content-guard
 ```
 
 ```js
-// config/plugins.ts (or .js)
-export default () => ({
+// config/plugins.ts
+export default {
   'content-guard': {
     enabled: true,
-    config: {
-      // optional — see below
-    },
+    config: {},
   },
-});
+};
 ```
+
+Turn on cron if you want scheduled scans:
 
 ```js
 // config/server.ts
-export default () => ({
+export default {
   cron: { enabled: true },
-});
+};
 ```
 
-Rebuild the admin (`npm run build` or `npm run develop`), then look for **Content Guard** in the menu and **Settings → Content Guard**.
+Then rebuild and run the admin:
+
+```bash
+npm run build
+# or
+npm run develop
+```
+
+You should see **Content Guard** in the left menu.
 
 ---
 
 ## Config
 
-File config sets the defaults. Anything you change under **Settings → Content Guard** (warning windows, auto-unpublish, digest, publish rules) is stored in the plugin store and wins at runtime.
-
-`contentTypes`, `fields`, and `cron` stay in the file — those are wired when Strapi boots.
+Defaults go in `config/plugins.ts`. Anything you change in the settings UI is saved in the plugin store and overrides those defaults at runtime.
 
 ```js
 'content-guard': {
   enabled: true,
   config: {
-    // leave empty to watch every api::* type with draft & publish
-    contentTypes: [],
+    contentTypes: [], // leave empty = all api::* with draft & publish
     fields: {
       expiresAt: 'expiresAt',
       reviewBy: 'reviewBy',
@@ -101,37 +93,79 @@ File config sets the defaults. Anything you change under **Settings → Content 
 },
 ```
 
-Old-style rules still work:
+You can still use the old shape `['title', 'slug']` per content-type — those count as hard blocks only.
 
-```js
-publishRules: {
-  'api::page.page': ['title', 'slug'], // all treated as hard blocks
-}
+Digests need a normal Strapi Email setup (SMTP or whatever provider you already use).
+
+---
+
+## Strapi versions
+
+Tested on **5.4.x** and newer 5.x releases. It should work on any **5.0+** app that uses the standard React 18 admin and Design System v2.
+
+After `npm install`, run `npm run build` or `npm run develop` once so the admin picks up the plugin.
+
+---
+
+## White admin screen after install
+
+If the whole admin is white and the console mentions `flushSync` or `react-dom`, upgrade the package and clear Vite’s cache:
+
+```bash
+npm install strapi-plugin-content-guard@latest
+```
+
+```powershell
+Remove-Item -Recurse -Force node_modules\.vite
+npm run develop
+```
+
+If it still happens, add `src/admin/vite.config.ts`:
+
+```ts
+import { mergeConfig, type UserConfig } from 'vite';
+
+export default (config: UserConfig) =>
+  mergeConfig(config, {
+    optimizeDeps: { include: ['react-dom', 'react-dom/client'] },
+  });
 ```
 
 ---
 
-## How it behaves
+## Security notes
 
-On startup the plugin adds `expiresAt` / `reviewBy` (if they’re missing) and hooks into the Document Service `publish` action.
+All plugin routes are **admin-only** (`admin::isAuthenticatedAdmin`). There is no public REST surface for this plugin.
 
-- **block** → publish fails with a clear error  
-- **warn** → publish goes through; you get a note in the Content Manager side panel  
-- Dashboard lists health issues; **Edit** jumps into CM  
-- Cron (or **Run scan now**) can unpublish expired entries and/or send a short digest  
+Settings are validated on the server (emails, numbers, publish rule keys). Runtime config is stored in your Strapi database via the plugin store. The plugin never asks for or stores Strapi API tokens or admin passwords.
 
 ---
 
-## Accessibility
+## Development
 
-Admin UI is built with Strapi Design System v2. Labels, alerts, and link text are in place so you’re not relying on color alone. Your Strapi theme still matters for contrast — check it in your own admin if you need strict WCAG.
+Clone [the repo](https://github.com/MohdWaseem789/strapi-plugin-content-guard), or wire it locally:
+
+```js
+'content-guard': {
+  enabled: true,
+  resolve: './src/plugins/content-guard',
+  config: {},
+},
+```
+
+Before publishing to npm:
+
+```bash
+npm run build
+npm run verify
+```
 
 ---
 
 ## Issues
 
-Open an issue here: https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues
+https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+MIT — see [LICENSE](./LICENSE).

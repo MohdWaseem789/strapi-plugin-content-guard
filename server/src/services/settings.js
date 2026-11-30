@@ -131,12 +131,7 @@ module.exports = ({ strapi }) => ({
     }
 
     if (body.publishRules !== undefined) {
-      if (typeof body.publishRules !== 'object' || Array.isArray(body.publishRules)) {
-        throw Object.assign(new Error('publishRules must be an object keyed by UID'), {
-          status: 400,
-        });
-      }
-      next.publishRules = body.publishRules;
+      next.publishRules = sanitizePublishRules(body.publishRules);
     }
 
     if (body.digest !== undefined) {
@@ -157,9 +152,15 @@ module.exports = ({ strapi }) => ({
         });
       }
 
+      if (emails.length > 25) {
+        throw Object.assign(new Error('digest.emails supports at most 25 addresses'), {
+          status: 400,
+        });
+      }
+
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       for (const email of emails) {
-        if (!emailPattern.test(email)) {
+        if (email.length > 254 || !emailPattern.test(email)) {
           throw Object.assign(new Error(`Invalid digest email: ${email}`), { status: 400 });
         }
       }
@@ -203,3 +204,79 @@ module.exports = ({ strapi }) => ({
     return this.getPublicSettings();
   },
 });
+
+const UID_PATTERN = /^[a-z0-9][\w:.-]*$/i;
+const FIELD_PATH_PATTERN = /^[a-zA-Z0-9_.-]+$/;
+const MAX_UIDS = 50;
+const MAX_FIELDS_PER_UID = 40;
+
+function sanitizePublishRules(rules) {
+  if (typeof rules !== 'object' || rules === null || Array.isArray(rules)) {
+    throw Object.assign(new Error('publishRules must be an object keyed by UID'), {
+      status: 400,
+    });
+  }
+
+  const uids = Object.keys(rules);
+  if (uids.length > MAX_UIDS) {
+    throw Object.assign(new Error(`publishRules supports at most ${MAX_UIDS} content-types`), {
+      status: 400,
+    });
+  }
+
+  const sanitized = {};
+
+  for (const uid of uids) {
+    if (uid === '__proto__' || uid === 'constructor' || uid === 'prototype') {
+      throw Object.assign(new Error('Invalid publishRules key'), { status: 400 });
+    }
+    if (!UID_PATTERN.test(uid)) {
+      throw Object.assign(new Error(`Invalid content-type UID: ${uid}`), { status: 400 });
+    }
+
+    sanitized[uid] = normalizeRuleEntry(rules[uid], uid);
+  }
+
+  return sanitized;
+}
+
+function normalizeRuleEntry(entry, uid) {
+  if (Array.isArray(entry)) {
+    return { block: sanitizeFieldPaths(entry, uid), warn: [] };
+  }
+
+  if (typeof entry !== 'object' || entry === null) {
+    throw Object.assign(new Error(`publishRules for ${uid} must be an array or { block, warn }`), {
+      status: 400,
+    });
+  }
+
+  const block = sanitizeFieldPaths(entry.block ?? [], uid);
+  const warn = sanitizeFieldPaths(entry.warn ?? [], uid);
+
+  if (block.length + warn.length > MAX_FIELDS_PER_UID) {
+    throw Object.assign(new Error(`Too many field rules for ${uid}`), { status: 400 });
+  }
+
+  return { block, warn };
+}
+
+function sanitizeFieldPaths(paths, uid) {
+  if (!Array.isArray(paths)) {
+    throw Object.assign(new Error(`Field paths for ${uid} must be an array`), { status: 400 });
+  }
+
+  const out = [];
+  const seen = new Set();
+
+  for (const path of paths) {
+    if (typeof path !== 'string') continue;
+    const trimmed = path.trim();
+    if (!trimmed || trimmed.length > 120 || !FIELD_PATH_PATTERN.test(trimmed)) continue;
+    if (seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+
+  return out;
+}
