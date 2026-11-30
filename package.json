@@ -1,21 +1,65 @@
 {
   "name": "strapi-plugin-content-guard",
-  "version": "1.0.0",
-  "description": "Publish guards, soft warnings, expiry/review health, digests, and auto-unpublish for Strapi 5 CE",
+  "version": "1.0.3",
+  "description": "Strapi 5 publish guards, expiry and review tracking, health dashboard, and optional digests for Community Edition.",
+  "exports": {
+    "./package.json": "./package.json",
+    "./strapi-admin": {
+      "source": "./admin/src/index.js",
+      "import": "./dist/admin/index.mjs",
+      "require": "./dist/admin/index.js",
+      "default": "./dist/admin/index.js"
+    },
+    "./strapi-server": {
+      "source": "./server/src/index.js",
+      "import": "./server/src/index.js",
+      "require": "./server/src/index.js",
+      "default": "./server/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "server",
+    "README.md",
+    "LICENSE",
+    "logo.jpg"
+  ],
   "strapi": {
     "name": "content-guard",
     "displayName": "Content Guard",
     "description": "Publish guards, expiry health, review digests, and optional auto-unpublish for Strapi CE",
     "kind": "plugin"
   },
+  "scripts": {
+    "prebuild": "node ./scripts/backup-server-src.mjs",
+    "build": "strapi-plugin build",
+    "postbuild": "node ./scripts/restore-server-src.mjs",
+    "verify": "strapi-plugin verify",
+    "prepublishOnly": "npm run build && npm run verify"
+  },
   "keywords": [
     "strapi",
     "strapi-plugin",
     "strapi-v5",
+    "strapi5",
+    "strapi-community",
+    "headless-cms",
+    "cms",
+    "content-management",
+    "content-manager",
+    "content-governance",
     "governance",
-    "expiry",
     "publish-validation",
+    "publish-guard",
+    "editorial",
+    "workflow",
+    "review-workflow",
+    "content-expiry",
+    "expiry",
     "content-review",
+    "auto-unpublish",
+    "community-edition",
+    "design-system",
     "accessibility"
   ],
   "license": "MIT",
@@ -25,17 +69,37 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MohdWaseem789/strapi-plugin-content-guard"
+    "url": "git+https://github.com/MohdWaseem789/strapi-plugin-content-guard.git"
   },
   "bugs": {
     "url": "https://github.com/MohdWaseem789/strapi-plugin-content-guard/issues"
   },
   "homepage": "https://github.com/MohdWaseem789/strapi-plugin-content-guard#readme",
+  "devDependencies": {
+    "@strapi/admin": "^5.4.0",
+    "@strapi/design-system": "^2.0.0",
+    "@strapi/icons": "^2.0.0",
+    "@strapi/sdk-plugin": "^6.0.0",
+    "@strapi/strapi": "^5.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-intl": "^6.6.2",
+    "react-router-dom": "^6.30.0",
+    "styled-components": "^6.0.0"
+  },
   "peerDependencies": {
-    "@strapi/strapi": "^5.0.0"
+    "@strapi/design-system": "^2.0.0",
+    "@strapi/icons": "^2.0.0",
+    "@strapi/strapi": "^5.0.0",
+    "@strapi/admin": "^5.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-intl": "^6.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0"
   },
   "engines": {
-    "node": ">=20.0.0 <=26.x.x",
+    "node": ">=18.0.0 <=26.x.x",
     "npm": ">=6.0.0"
   }
 }
